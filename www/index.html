@@ -9,13 +9,13 @@
     :root {
       --primary: #0f766e;
       --primary-dark: #115e59;
-      --bg: #f1f5f9;
+      --accent: #b45309;
+      --bg: #eef2f6;
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
       --danger: #dc2626;
-      --wa: #16a34a;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -25,17 +25,17 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 40px;
+      padding-bottom: 44px;
     }
 
     .app-header {
-      background: var(--primary);
+      background: linear-gradient(135deg, #0f766e 0%, #134e4a 100%);
       color: #fff;
       padding: 16px;
       position: sticky;
       top: 0;
       z-index: 20;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.16);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -44,8 +44,16 @@
     .app-header h1 {
       margin: 0;
       font-size: 18px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .header-badge {
+      font-size: 12px;
+      background: rgba(255,255,255,0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
     }
 
     .tabs {
@@ -53,7 +61,7 @@
       background: #fff;
       border-bottom: 1px solid var(--border);
       position: sticky;
-      top: 54px;
+      top: 56px;
       z-index: 15;
     }
 
@@ -63,7 +71,7 @@
       background: transparent;
       padding: 12px 8px;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--muted);
       border-bottom: 3px solid transparent;
       cursor: pointer;
@@ -75,42 +83,51 @@
     }
 
     .container {
-      max-width: 600px;
+      max-width: 620px;
       margin: 0 auto;
       padding: 14px;
     }
 
     .card {
       background: var(--card);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 16px;
       margin-bottom: 14px;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
       border: 1px solid var(--border);
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 12px;
     }
 
     .field { margin-bottom: 13px; }
     .field label {
       display: block;
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 11px;
+      font-weight: 700;
       color: var(--muted);
       margin-bottom: 5px;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.45px;
     }
-    .field input, .field textarea {
+    .field input, .field textarea, .field select {
       width: 100%;
       padding: 11px 12px;
       border: 1px solid #cbd5e1;
-      border-radius: 8px;
+      border-radius: 9px;
       font-size: 15px;
       color: var(--text);
       background: #fff;
       outline: none;
       font-family: inherit;
     }
-    .field input:focus, .field textarea:focus {
+    .field input:focus, .field textarea:focus, .field select:focus {
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
     }
@@ -126,7 +143,7 @@
       border: 1px dashed #5eead4;
       color: #115e59;
       padding: 10px 12px;
-      border-radius: 8px;
+      border-radius: 9px;
       font-size: 13px;
       font-style: italic;
       min-height: 38px;
@@ -137,15 +154,19 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-top: 10px;
+      margin-top: 12px;
+    }
+
+    .btn-single {
+      margin-top: 12px;
     }
 
     .btn {
       border: none;
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 12px 14px;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -155,66 +176,254 @@
     }
 
     .btn-primary { background: var(--primary); color: #fff; }
-    .btn-wa { background: var(--wa); color: #fff; }
     .btn-outline { background: #fff; color: var(--text); border: 1px solid #cbd5e1; }
     .btn-danger { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; padding: 6px 10px; font-size: 12px; width: auto; }
 
+    /* Status Badges */
+    .status-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+    }
+    .status-lunas {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+    .status-dp {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+    .status-belum {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    /* Desain Kwitansi Elegan */
+
+
+    .receipt-shell {
+      background: radial-gradient(circle at top right, #ccfbf1 0%, #f1f5f9 55%, #e2e8f0 100%);
+      border-radius: 18px;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+    }
+
     .receipt {
-      border: 2px solid #0f766e;
-      border-radius: 10px;
-      padding: 18px;
-      background: #fff;
+      position: relative;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid rgba(15, 118, 110, 0.25);
+      border-radius: 16px;
+      padding: 20px 18px 16px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.10);
+    }
+
+    .receipt::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, #0f766e 0%, #14b8a6 55%, #d97706 100%);
+      pointer-events: none;
+    }
+
+    .receipt::after {
+      content: "";
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(20, 184, 166, 0.12) 0%, transparent 72%);
+      top: -42px;
+      right: -36px;
+      pointer-events: none;
+    }
+
+    .corner-accent {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-color: rgba(15, 118, 110, 0.45);
+      border-style: solid;
+      pointer-events: none;
+    }
+    .corner-tl { top: 12px; left: 12px; border-width: 2px 0 0 2px; border-top-left-radius: 6px; }
+    .corner-tr { top: 12px; right: 12px; border-width: 2px 2px 0 0; border-top-right-radius: 6px; }
+    .corner-bl { bottom: 12px; left: 12px; border-width: 0 0 2px 2px; border-bottom-left-radius: 6px; }
+    .corner-br { bottom: 12px; right: 12px; border-width: 0 2px 2px 0; border-bottom-right-radius: 6px; }
+
+    .receipt-watermark {
+      display: none;
     }
 
     .receipt-header {
-      border-bottom: 2px solid #0f766e;
-      padding-bottom: 10px;
-      margin-bottom: 14px;
+      position: relative;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 13px;
+      margin-bottom: 14px;
+      border-bottom: 1.5px dashed rgba(15, 118, 110, 0.35);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
       gap: 10px;
     }
 
-    .receipt-title { font-size: 20px; font-weight: 800; color: #0f766e; letter-spacing: 1px; margin: 0; }
-    .receipt-brand { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .receipt-no { font-size: 13px; font-weight: 700; text-align: right; white-space: nowrap; }
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+      color: #fff;
+      font-weight: 900;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      letter-spacing: 0.5px;
+    }
+
+    .receipt-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #0f766e;
+      letter-spacing: 1.5px;
+      margin: 0;
+      line-height: 1.1;
+    }
+
+    .receipt-brand {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .receipt-meta {
+      text-align: right;
+    }
+
+    .receipt-no {
+      font-size: 12px;
+      font-weight: 800;
+      color: #115e59;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      padding: 4px 9px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .receipt-body {
+      position: relative;
+      background: linear-gradient(135deg, #f0fdfa 0%, #f8fafc 55%, #ffffff 100%);
+      border: 1px solid rgba(15, 118, 110, 0.22);
+      border-left: 4px solid #0f766e;
+      border-radius: 12px;
+      padding: 13px 14px;
+    }
 
     .receipt-row {
       display: grid;
-      grid-template-columns: 125px 10px 1fr;
+      grid-template-columns: 122px 10px 1fr;
       margin-bottom: 8px;
-      font-size: 14px;
-      line-height: 1.4;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    .receipt-row:last-child { margin-bottom: 0; }
+    .receipt-row .lbl { color: #475569; font-weight: 600; }
+
+    .receipt-summary {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .receipt-amount-wrap {
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 9px;
+      min-width: 190px;
+      box-shadow: 0 4px 10px rgba(15, 118, 110, 0.22);
+    }
+
+    .receipt-amount-cap {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      opacity: 0.85;
+      font-weight: 700;
     }
 
     .receipt-amount {
-      display: inline-block;
-      margin-top: 10px;
-      background: #f0fdfa;
-      border: 1.5px solid #0f766e;
-      padding: 8px 16px;
-      font-size: 18px;
-      font-weight: 800;
-      color: #0f766e;
-      border-radius: 6px;
+      font-size: 20px;
+      font-weight: 900;
+      margin-top: 2px;
+      letter-spacing: 0.3px;
     }
 
-    .receipt-footer { display: flex; justify-content: flex-end; margin-top: 24px; }
-    .receipt-sign { text-align: center; font-size: 13px; min-width: 150px; }
-    .receipt-sign .space { height: 46px; }
+    .receipt-sign {
+      text-align: center;
+      font-size: 12.5px;
+      min-width: 155px;
+      margin-left: auto;
+    }
 
+    .receipt-sign .date-line { color: #475569; font-weight: 600; }
+    .receipt-sign .space { height: 42px; }
+    .receipt-sign .sign-name {
+      font-weight: 800;
+      color: #0f172a;
+      border-top: 1.5px solid #0f766e;
+      padding-top: 4px;
+    }
+
+    .receipt-foot-note {
+      position: relative;
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 10.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* History */
     .history-item {
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 12px;
       margin-bottom: 10px;
       background: #fff;
     }
-    .history-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-    .history-no { font-size: 12px; font-weight: 700; color: var(--primary); }
+    .history-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 8px; }
+    .history-no { font-size: 12px; font-weight: 800; color: var(--primary); }
     .history-date { font-size: 12px; color: var(--muted); }
-    .history-name { font-size: 15px; font-weight: 700; margin: 2px 0; }
+    .history-name { font-size: 15px; font-weight: 700; margin: 2px 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .history-hp { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
     .history-desc { font-size: 13px; color: #475569; margin-bottom: 6px; }
     .history-bottom {
       display: flex;
@@ -224,6 +433,167 @@
       padding-top: 8px;
     }
     .history-nom { font-size: 15px; font-weight: 800; color: var(--text); }
+
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .theme-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .theme-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .theme-pill {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .theme-pill.active {
+      border-color: var(--primary);
+      background: #f0fdfa;
+      color: var(--primary-dark);
+    }
+
+    .toggle-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Preset Tema */
+    body[data-theme="slate"] {
+      --primary: #334155;
+      --primary-dark: #0f172a;
+      --accent: #d97706;
+    }
+    body[data-theme="emerald"] {
+      --primary: #059669;
+      --primary-dark: #065f46;
+      --accent: #ca8a04;
+    }
+
+    /* Stempel digital besar & miring di tengah kartu */
+    .receipt-stamp {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%) rotate(-18deg);
+      border: 3.5px solid currentColor;
+      border-radius: 14px;
+      padding: 6px 24px;
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      opacity: 0.16;
+      pointer-events: none;
+      user-select: none;
+      white-space: nowrap;
+      z-index: 3;
+    }
+    .stamp-lunas { color: #15803d; }
+    .stamp-dp { color: #b45309; }
+    .stamp-belum { color: #b91c1c; }
+
+    /* Aksen sobekan / perforasi bawah */
+    .receipt-perforation {
+      position: relative;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 2px dashed #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .receipt-perforation::before,
+    .receipt-perforation::after {
+      content: "";
+      position: absolute;
+      top: -10px;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      border: 1px solid rgba(15, 118, 110, 0.2);
+    }
+    .receipt-perforation::before { left: -27px; }
+    .receipt-perforation::after { right: -27px; }
+
+    .verify-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 10.5px;
+      color: #334155;
+    }
+    .verify-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 1.5px;
+      height: 16px;
+    }
+    .verify-bars i {
+      display: block;
+      width: 2px;
+      background: #0f766e;
+      border-radius: 1px;
+    }
+
+    .dp-box {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #fffbeb;
+      border: 1px dashed #f59e0b;
+      font-size: 12px;
+      color: #92400e;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+
+    .app-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .app-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      flex-shrink: 0;
+    }
+    .brand-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+    }
 
     .hidden { display: none !important; }
 
@@ -243,13 +613,72 @@
       transition: opacity 0.2s;
     }
     .toast.show { opacity: 1; }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .app-header,
+      .tabs,
+      #formSection,
+      #historyTab,
+      .btn-single,
+      .toast,
+      .card > .section-label {
+        display: none !important;
+      }
+      .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .card {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: transparent !important;
+      }
+      .receipt-shell {
+        background: #ffffff !important;
+        border: none !important;
+        padding: 0 !important;
+      }
+      .receipt {
+        box-shadow: none !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .receipt::after,
+      .receipt-amount-wrap,
+      .brand-badge,
+      .status-badge,
+      .receipt-body {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <link rel="icon" type="image/png" href="ico.png" />
+  <link rel="apple-touch-icon" href="ico.png" />
 </head>
 <body>
 
   <header class="app-header">
-    <h1>Kwitansi JSN</h1>
-    <span style="font-size:12px;opacity:0.9;" id="headerCount">0 Data</span>
+    <div class="app-brand">
+      <img class="app-logo" src="ico.png" alt="JSN" onerror="this.style.display='none'" />
+      <h1>Kwitansi JSN</h1>
+    </div>
+    <span class="header-badge" id="headerCount">0 Data</span>
   </header>
 
   <nav class="tabs">
@@ -260,6 +689,7 @@
   <main class="container">
     <section id="formTab">
       <div class="card" id="formSection">
+        <div class="section-label">Input Data Kwitansi</div>
         <div class="row-2">
           <div class="field">
             <label>No. Kwitansi</label>
@@ -271,16 +701,52 @@
           </div>
         </div>
 
-        <div class="field">
-          <label>Sudah Terima Dari</label>
-          <input type="text" id="nama" placeholder="Nama pembayar" />
+        <div class="row-2">
+          <div class="field">
+            <label>Sudah Terima Dari</label>
+            <input type="text" id="nama" placeholder="Nama pembayar" />
+          </div>
+          <div class="field">
+            <label>No. HP</label>
+            <input type="tel" id="noHp" placeholder="0812xxxxxxxx" inputmode="tel" />
+          </div>
         </div>
 
-        <div class="field">
-          <label>Jumlah Uang (Rp)</label>
-          <input type="text" id="nominal" placeholder="Contoh: 150000" inputmode="numeric" />
-          <div class="terbilang-box" id="terbilangPreview">Nol rupiah</div>
+        <div class="row-2">
+          <div class="field">
+            <label>Jumlah Uang (Rp)</label>
+            <input type="text" id="nominal" placeholder="Contoh: 150.000" inputmode="numeric" />
+          </div>
+          <div class="field">
+            <label>Status Pembayaran</label>
+            <select id="statusBayar">
+              <option value="LUNAS">LUNAS</option>
+              <option value="DP">DP</option>
+              <option value="BELUM LUNAS">BELUM LUNAS</option>
+            </select>
+          </div>
         </div>
+        <div class="row-2" id="dpExtraRow" style="display:none;">
+          <div class="field">
+            <label>Total Tagihan (Opsional)</label>
+            <input type="text" id="totalTagihan" placeholder="Contoh: 300.000" inputmode="numeric" />
+          </div>
+          <div class="field">
+            <label>Ukuran Kertas PDF</label>
+            <select id="paperSize">
+              <option value="a4">A4 (Resmi)</option>
+              <option value="slip">80mm (Slip)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" id="paperOnlyRow">
+          <label>Ukuran Kertas PDF</label>
+          <select id="paperSizeMain">
+            <option value="a4">A4 (Resmi)</option>
+            <option value="slip">80mm (Slip)</option>
+          </select>
+        </div>
+        <div class="terbilang-box" id="terbilangPreview" style="margin-top:-6px;margin-bottom:13px;">Nol rupiah</div>
 
         <div class="field">
           <label>Untuk Pembayaran</label>
@@ -305,39 +771,87 @@
       </div>
 
       <div class="card">
-        <div class="receipt" id="receiptPrint">
-          <div class="receipt-header">
-            <div>
-              <p class="receipt-title">KWITANSI</p>
-              <div class="receipt-brand" id="pvUsaha">JSN</div>
+        <div class="section-label">Preview Kwitansi</div>
+        <div class="theme-bar">
+          <div class="theme-pills" id="themePills">
+            <button type="button" class="theme-pill active" data-theme="teal">Teal JSN</button>
+            <button type="button" class="theme-pill" data-theme="emerald">Emerald</button>
+            <button type="button" class="theme-pill" data-theme="slate">Slate</button>
+          </div>
+          <label class="toggle-mini">
+            <input type="checkbox" id="toggleStamp" checked />
+            Stempel
+          </label>
+        </div>
+        <div class="receipt-shell">
+          <div class="receipt" id="receiptPrint">
+            <span class="corner-accent corner-tl"></span>
+            <span class="corner-accent corner-tr"></span>
+            <span class="corner-accent corner-bl"></span>
+            <span class="corner-accent corner-br"></span>
+            <div class="receipt-watermark" id="pvWatermark">JSN</div>
+
+            <div class="receipt-header">
+              <div class="brand-row">
+                <div class="brand-badge" id="pvBadge"><img src="ico.png" alt="JSN" onerror="this.parentElement.textContent='JSN'" /></div>
+                <div>
+                  <p class="receipt-title">KWITANSI</p>
+                  <div class="receipt-brand" id="pvUsaha">JSN</div>
+                </div>
+              </div>
+              <div class="receipt-meta">
+                <div class="receipt-no tabular" id="pvNo">No: KW-001</div>
+                <div><span class="status-badge status-lunas" id="pvStatus">LUNAS</span></div>
+              </div>
             </div>
-            <div class="receipt-no" id="pvNo">No: KW-001</div>
-          </div>
 
-          <div class="receipt-row">
-            <div>Sudah terima dari</div><div>:</div><div id="pvNama" style="font-weight:700;">-</div>
-          </div>
-          <div class="receipt-row">
-            <div>Uang sejumlah</div><div>:</div><div id="pvTerbilang" style="font-style:italic;">Nol rupiah</div>
-          </div>
-          <div class="receipt-row">
-            <div>Untuk pembayaran</div><div>:</div><div id="pvKet">-</div>
-          </div>
+            <div class="receipt-body">
+              <div class="receipt-row">
+                <div class="lbl">Sudah terima dari</div><div>:</div><div id="pvNama" style="font-weight:800;">-</div>
+              </div>
+              <div class="receipt-row">
+                <div class="lbl">No. HP</div><div>:</div><div id="pvNoHp">-</div>
+              </div>
+              <div class="receipt-row">
+                <div class="lbl">Uang sejumlah</div><div>:</div><div id="pvTerbilang" style="font-style:italic;color:#115e59;font-weight:600;">Nol rupiah</div>
+              </div>
+              <div class="receipt-row">
+                <div class="lbl">Untuk pembayaran</div><div>:</div><div id="pvKet">-</div>
+              </div>
+            </div>
 
-          <div class="receipt-amount" id="pvNominal">Rp 0</div>
+            <div class="receipt-summary">
+              <div class="receipt-amount-wrap">
+                <div class="receipt-amount-cap">Nominal Diterima</div>
+                <div class="receipt-amount tabular" id="pvNominal">Rp 0</div>
+              </div>
 
-          <div class="receipt-footer">
-            <div class="receipt-sign">
-              <div id="pvTanggal">-</div>
-              <div class="space"></div>
-              <div style="font-weight:700;text-decoration:underline;" id="pvPenerima">( ........................ )</div>
+              <div class="receipt-sign">
+                <div class="date-line" id="pvTanggal">-</div>
+                <div class="space"></div>
+                <div class="sign-name" id="pvPenerima">( ........................ )</div>
+              </div>
+            </div>
+
+            <div class="dp-box hidden" id="pvDpBox">
+              <span id="pvDpTotal">Total: -</span>
+              <span id="pvDpSisa" style="font-weight:800;">Sisa: -</span>
+            </div>
+            <div class="receipt-stamp stamp-lunas" id="pvStamp">LUNAS</div>
+            <div class="receipt-perforation">
+              <div class="verify-box">
+                <span class="verify-bars" id="pvBars"></span>
+                <span id="pvVerifyCode" class="tabular">VER-JSN</span>
+              </div>
+              <div class="receipt-foot-note" style="margin-top:0;padding-top:0;border-top:none;">
+                <span id="pvFootBrand">JSN</span>
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="btn-group" id="actionButtons">
-          <button class="btn btn-outline" type="button" id="btnPDF">Simpan PDF</button>
-          <button class="btn btn-wa" type="button" id="btnWA">Kirim WA</button>
+        <div class="btn-single" id="actionButtons">
+          <button class="btn btn-primary" type="button" id="btnPDF">Simpan PDF</button>
         </div>
       </div>
     </section>
@@ -346,7 +860,7 @@
       <div class="card">
         <div class="field" style="margin-bottom:0;">
           <label>Cari Riwayat</label>
-          <input type="text" id="searchInput" placeholder="Cari nama, no kwitansi, keterangan..." />
+          <input type="text" id="searchInput" placeholder="Cari nama, no HP, no kwitansi, status..." />
         </div>
       </div>
       <div id="historyList"></div>
@@ -426,6 +940,12 @@
         return Number.isFinite(num) ? Math.floor(num) : 0;
       }
 
+      function formatRibuan(n) {
+        const num = parseNominal(n);
+        if (!num) return '';
+        return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      }
+
       function formatRupiah(n) {
         const num = parseNominal(n);
         return 'Rp ' + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -440,6 +960,13 @@
         const d = parseInt(parts[2], 10);
         if (m < 0 || m > 11 || isNaN(d)) return val;
         return d + ' ' + bulan[m] + ' ' + parts[0];
+      }
+
+      function statusClass(status) {
+        const s = String(status || 'LUNAS').toUpperCase();
+        if (s === 'DP') return 'status-dp';
+        if (s === 'BELUM LUNAS') return 'status-belum';
+        return 'status-lunas';
       }
 
       function terbilang(n) {
@@ -470,33 +997,102 @@
         return 'KW-' + ym + '-' + String(count).padStart(3, '0');
       }
 
+      function makeBadgeText(usaha) {
+        const words = String(usaha || 'JSN').trim().split(/\s+/).filter(Boolean);
+        if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+        return (words[0] || 'JSN').slice(0, 3).toUpperCase();
+      }
+
       function updatePreview() {
         const no = (document.getElementById('noKwitansi').value || '').trim() || '-';
         const tgl = document.getElementById('tanggal').value;
         const nama = (document.getElementById('nama').value || '').trim() || '-';
+        const noHp = (document.getElementById('noHp').value || '').trim() || '-';
+        const status = (document.getElementById('statusBayar').value || 'LUNAS').toUpperCase();
         const nom = parseNominal(document.getElementById('nominal').value);
         const ket = (document.getElementById('keterangan').value || '').trim() || '-';
         const usaha = (document.getElementById('usaha').value || 'JSN').trim() || 'JSN';
         const penerima = (document.getElementById('penerima').value || '').trim();
 
         const terb = terbilang(nom);
+        const badge = makeBadgeText(usaha);
         document.getElementById('terbilangPreview').textContent = terb;
+        const badgeEl = document.getElementById('pvBadge');
+        if (usaha.toUpperCase() === 'JSN') {
+          badgeEl.innerHTML = '<img src="ico.png" alt="JSN" onerror="this.parentElement.textContent=\'' + badge + '\'" />';
+        } else {
+          badgeEl.textContent = badge;
+        }
+        document.getElementById('pvWatermark').textContent = badge;
+        document.getElementById('pvFootBrand').textContent = usaha;
         document.getElementById('pvNo').textContent = 'No: ' + no;
         document.getElementById('pvUsaha').textContent = usaha;
         document.getElementById('pvNama').textContent = nama;
+        document.getElementById('pvNoHp').textContent = noHp;
         document.getElementById('pvTerbilang').textContent = terb;
         document.getElementById('pvKet').textContent = ket;
         document.getElementById('pvNominal').textContent = formatRupiah(nom);
         document.getElementById('pvTanggal').textContent = formatTanggalID(tgl);
         document.getElementById('pvPenerima').textContent = penerima ? penerima : '( ........................ )';
+
+        const pvStatus = document.getElementById('pvStatus');
+        pvStatus.textContent = status;
+        pvStatus.className = 'status-badge ' + statusClass(status);
+
+        // DP / Sisa Tagihan
+        const dpExtraRow = document.getElementById('dpExtraRow');
+        const paperOnlyRow = document.getElementById('paperOnlyRow');
+        const dpBox = document.getElementById('pvDpBox');
+        const totalTagihan = parseNominal(document.getElementById('totalTagihan').value);
+        if (status === 'DP') {
+          dpExtraRow.style.display = 'grid';
+          paperOnlyRow.style.display = 'none';
+          if (totalTagihan > 0) {
+            const sisa = Math.max(0, totalTagihan - nom);
+            dpBox.classList.remove('hidden');
+            document.getElementById('pvDpTotal').textContent = 'Total: ' + formatRupiah(totalTagihan);
+            document.getElementById('pvDpSisa').textContent = 'Sisa: ' + formatRupiah(sisa);
+          } else {
+            dpBox.classList.add('hidden');
+          }
+        } else {
+          dpExtraRow.style.display = 'none';
+          paperOnlyRow.style.display = 'block';
+          dpBox.classList.add('hidden');
+        }
+
+        // Stempel dinamis
+        const stamp = document.getElementById('pvStamp');
+        const showStamp = document.getElementById('toggleStamp').checked;
+        stamp.textContent = status;
+        stamp.className = 'receipt-stamp ' + (status === 'DP' ? 'stamp-dp' : status === 'BELUM LUNAS' ? 'stamp-belum' : 'stamp-lunas');
+        stamp.classList.toggle('hidden', !showStamp);
+
+        // Kode verifikasi lokal + bars
+        const seed = (no + '|' + tgl + '|' + nom).split('').reduce((a, c) => ((a << 5) - a) + c.charCodeAt(0), 0);
+        const code = 'JSN-' + Math.abs(seed).toString(36).toUpperCase().slice(0, 6);
+        document.getElementById('pvVerifyCode').textContent = code;
+        const barsEl = document.getElementById('pvBars');
+        const heights = [7, 14, 9, 16, 6, 13, 10, 15, 8, 12];
+        barsEl.innerHTML = heights.map((h, i) => {
+          const hh = Math.max(5, ((h + Math.abs(seed >> i)) % 12) + 5);
+          return '<i style="height:' + hh + 'px;"></i>';
+        }).join('');
+      }
+
+      function onNominalInput() {
+        const el = document.getElementById('nominal');
+        const digits = el.value.replace(/[^0-9]/g, '');
+        el.value = digits ? formatRibuan(digits) : '';
+        updatePreview();
       }
 
       function escapePdfText(s) {
         return String(s || '')
-          .replace(/[^ -~]/g, ' ')
-          .replace(/\/g, '\\')
-          .replace(/\(/g, '\(')
-          .replace(/\)/g, '\)');
+          .replace(/[^\x20-\x7E]/g, ' ')
+          .replace(/\\/g, '\\\\')
+          .replace(/\(/g, '\\(')
+          .replace(/\)/g, '\\)');
       }
 
       function wrapLines(text, maxChars) {
@@ -523,117 +1119,76 @@
         return btoa(bin);
       }
 
-      function buildReceiptPdfBase64() {
-        const no = (document.getElementById('noKwitansi').value || '').trim() || '-';
-        const tgl = formatTanggalID(document.getElementById('tanggal').value);
-        const nama = (document.getElementById('nama').value || '').trim() || '-';
-        const nom = parseNominal(document.getElementById('nominal').value);
-        const terb = terbilang(nom);
-        const ket = (document.getElementById('keterangan').value || '').trim() || '-';
-        const usaha = (document.getElementById('usaha').value || 'JSN').trim() || 'JSN';
-        const penerima = (document.getElementById('penerima').value || '').trim() || '( ........................ )';
-        const rupiah = formatRupiah(nom);
-
-        const ops = [];
-        ops.push('0.06 0.46 0.43 RG');
-        ops.push('2 0 0 2 36 470 re S');
-        ops.push('0.94 0.99 0.98 rg');
-        ops.push('36 742 523 64 re f');
-        ops.push('0.06 0.46 0.43 rg');
-        ops.push('BT /F2 20 Tf 54 772 Td (' + escapePdfText('KWITANSI') + ') Tj ET');
-        ops.push('BT /F1 11 Tf 54 753 Td (' + escapePdfText(usaha) + ') Tj ET');
-        ops.push('BT /F2 11 Tf 420 770 Td (' + escapePdfText('No: ' + no) + ') Tj ET');
-
-        ops.push('0.15 0.15 0.15 rg');
-        let y = 708;
-        function addField(label, val) {
-          const lines = wrapLines(val, 52);
-          ops.push('BT /F2 11 Tf 54 ' + y + ' Td (' + escapePdfText(label) + ') Tj ET');
-          ops.push('BT /F1 11 Tf 185 ' + y + ' Td (: ' + escapePdfText(lines[0]) + ') Tj ET');
-          for (let i = 1; i < lines.length; i++) {
-            y -= 16;
-            ops.push('BT /F1 11 Tf 194 ' + y + ' Td (' + escapePdfText(lines[i]) + ') Tj ET');
-          }
-          y -= 26;
-        }
-
-        addField('Sudah terima dari', nama);
-        addField('Uang sejumlah', terb);
-        addField('Untuk pembayaran', ket);
-
-        ops.push('0.94 0.99 0.98 rg');
-        ops.push('54 ' + (y - 8) + ' 220 34 re f');
-        ops.push('0.06 0.46 0.43 RG 1.5 w');
-        ops.push('54 ' + (y - 8) + ' 220 34 re S');
-        ops.push('0.06 0.46 0.43 rg');
-        ops.push('BT /F2 14 Tf 66 ' + (y + 3) + ' Td (' + escapePdfText(rupiah) + ') Tj ET');
-
-        ops.push('0.15 0.15 0.15 rg');
-        ops.push('BT /F1 11 Tf 395 585 Td (' + escapePdfText(tgl) + ') Tj ET');
-        ops.push('BT /F2 11 Tf 395 510 Td (' + escapePdfText(penerima) + ') Tj ET');
-
-        const stream = ops.join('
-');
-        const objects = [
-          '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj',
-          '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj',
-          '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >> endobj',
-          '4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj',
-          '5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj',
-          '6 0 obj << /Length ' + stream.length + ' >>
-stream
-' + stream + '
-endstream
-endobj'
-        ];
-
-        let pdf = '%PDF-1.4
-';
-        const offsets = [0];
-        for (const obj of objects) {
-          offsets.push(pdf.length);
-          pdf += obj + '
-';
-        }
-        const xrefPos = pdf.length;
-        pdf += 'xref
-0 ' + (objects.length + 1) + '
-';
-        pdf += '0000000000 65535 f 
-';
-        for (let i = 1; i < offsets.length; i++) {
-          pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n 
-';
-        }
-        pdf += 'trailer << /Size ' + (objects.length + 1) + ' /Root 1 0 R >>
-startxref
-' + xrefPos + '
-%%EOF';
-
-        return toLatin1Base64(pdf);
-      }
-
       async function simpanPDF() {
         const no = ((document.getElementById('noKwitansi').value || '').trim() || 'KW-JSN').replace(/[^a-zA-Z0-9_-]/g, '_');
         const filename = 'Kwitansi_JSN_' + no + '.pdf';
-        const base64 = buildReceiptPdfBase64();
+        const el = document.getElementById('receiptPrint');
+        if (!el) {
+          showToast('Preview kwitansi tidak ditemukan');
+          return;
+        }
+
+        const html2canvasFn = window.html2canvas;
+        const jsPDFCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : null;
+
+        if (typeof html2canvasFn !== 'function' || !jsPDFCtor) {
+          showToast('Library PDF belum termuat (cek koneksi internet)');
+          return;
+        }
 
         try {
-          const cap = window.Capacitor;
-          if (cap && cap.Plugins && cap.Plugins.Filesystem) {
-            await cap.Plugins.Filesystem.writeFile({
-              path: 'Download/' + filename,
-              data: base64,
-              directory: 'EXTERNAL_STORAGE'
-            });
-            showToast('PDF tersimpan di Download/' + filename);
-            return;
+          showToast('Membuat file PDF...');
+          const canvas = await html2canvasFn(el, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#ffffff'
+          });
+
+          const imgData = canvas.toDataURL('image/png', 1.0);
+          const isDp = (document.getElementById('statusBayar').value || 'LUNAS').toUpperCase() === 'DP';
+          const paperVal = isDp
+            ? document.getElementById('paperSize').value
+            : document.getElementById('paperSizeMain').value;
+          const pdf = paperVal === 'slip'
+            ? new jsPDFCtor({ orientation: 'portrait', unit: 'mm', format: [80, Math.max(120, (canvas.height * 72) / canvas.width + 12)] })
+            : new jsPDFCtor({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+          const pageW = pdf.internal.pageSize.getWidth();
+          const pageH = pdf.internal.pageSize.getHeight();
+          const margin = 12;
+          const maxW = pageW - margin * 2;
+          const maxH = pageH - margin * 2;
+
+          let imgW = maxW;
+          let imgH = (canvas.height * imgW) / canvas.width;
+          if (imgH > maxH) {
+            imgH = maxH;
+            imgW = (canvas.width * imgH) / canvas.height;
           }
-        } catch (e) {}
 
-        try {
-          const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
-          const blob = new Blob([bytes], { type: 'application/pdf' });
+          const x = (pageW - imgW) / 2;
+          const y = margin;
+          pdf.addImage(imgData, 'PNG', x, y, imgW, imgH, undefined, 'FAST');
+
+          const dataUri = pdf.output('datauristring');
+          const base64 = dataUri.split(',')[1] || '';
+
+          // Simpan langsung ke Download di Android Capacitor jika tersedia
+          try {
+            const cap = window.Capacitor;
+            if (cap && cap.Plugins && cap.Plugins.Filesystem && base64) {
+              await cap.Plugins.Filesystem.writeFile({
+                path: 'Download/' + filename,
+                data: base64,
+                directory: 'EXTERNAL_STORAGE'
+              });
+              showToast('File PDF tersimpan di Download/' + filename);
+              return;
+            }
+          } catch (e) {}
+
+          // Unduh langsung file .pdf di browser / WebView
+          const blob = pdf.output('blob');
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
@@ -642,9 +1197,9 @@ startxref
           a.click();
           a.remove();
           setTimeout(() => URL.revokeObjectURL(url), 4000);
-          showToast('PDF ' + filename + ' siap diunduh');
+          showToast('File ' + filename + ' terunduh');
         } catch (e) {
-          showToast('Gagal membuat PDF');
+          showToast('Gagal membuat file PDF');
         }
       }
 
@@ -660,6 +1215,8 @@ startxref
           no: (document.getElementById('noKwitansi').value || '').trim() || nextNoKwitansi(),
           tanggal: document.getElementById('tanggal').value,
           nama: nama,
+          noHp: (document.getElementById('noHp').value || '').trim(),
+          status: (document.getElementById('statusBayar').value || 'LUNAS').toUpperCase(),
           nominal: nominal,
           keterangan: (document.getElementById('keterangan').value || '').trim() || '-',
           usaha: (document.getElementById('usaha').value || 'JSN').trim() || 'JSN',
@@ -676,32 +1233,11 @@ startxref
         document.getElementById('noKwitansi').value = nextNoKwitansi();
         document.getElementById('tanggal').value = new Date().toISOString().split('T')[0];
         document.getElementById('nama').value = '';
+        document.getElementById('noHp').value = '';
+        document.getElementById('statusBayar').value = 'LUNAS';
         document.getElementById('nominal').value = '';
         document.getElementById('keterangan').value = '';
         updatePreview();
-      }
-
-      function shareWA() {
-        const no = (document.getElementById('noKwitansi').value || '').trim() || '-';
-        const tgl = formatTanggalID(document.getElementById('tanggal').value);
-        const nama = (document.getElementById('nama').value || '').trim() || '-';
-        const nom = parseNominal(document.getElementById('nominal').value);
-        const ket = (document.getElementById('keterangan').value || '').trim() || '-';
-        const usaha = (document.getElementById('usaha').value || 'JSN').trim() || 'JSN';
-        const penerima = (document.getElementById('penerima').value || '').trim() || '-';
-
-        const text = '*KWITANSI - ' + usaha + '*
-No: ' + no + '
-Tanggal: ' + tgl + '
-
-Sudah terima dari: *' + nama + '*
-Sejumlah: *' + formatRupiah(nom) + '*
-Terbilang: _' + terbilang(nom) + '_
-Untuk pembayaran: ' + ket + '
-
-Penerima: ' + penerima;
-        const url = 'https://wa.me/?text=' + encodeURIComponent(text);
-        window.location.href = url;
       }
 
       function switchTab(tab) {
@@ -717,7 +1253,9 @@ Penerima: ' + penerima;
         const arr = getData().filter(item =>
           !q ||
           String(item.nama || '').toLowerCase().includes(q) ||
+          String(item.noHp || '').toLowerCase().includes(q) ||
           String(item.no || '').toLowerCase().includes(q) ||
+          String(item.status || '').toLowerCase().includes(q) ||
           String(item.keterangan || '').toLowerCase().includes(q)
         );
         const list = document.getElementById('historyList');
@@ -725,13 +1263,19 @@ Penerima: ' + penerima;
           list.innerHTML = '<div class="card" style="text-align:center;color:#64748b;font-size:14px;">Belum ada data riwayat.</div>';
           return;
         }
-        list.innerHTML = arr.map(item => `
+        list.innerHTML = arr.map(item => {
+          const st = (item.status || 'LUNAS').toUpperCase();
+          return `
           <div class="history-item">
             <div class="history-top">
               <span class="history-no">${item.no}</span>
               <span class="history-date">${formatTanggalID(item.tanggal)}</span>
             </div>
-            <div class="history-name">${item.nama}</div>
+            <div class="history-name">
+              <span>${item.nama}</span>
+              <span class="status-badge ${statusClass(st)}" style="margin-top:0;">${st}</span>
+            </div>
+            ${item.noHp ? `<div class="history-hp">HP: ${item.noHp}</div>` : ''}
             <div class="history-desc">${item.keterangan}</div>
             <div class="history-bottom">
               <span class="history-nom">${formatRupiah(item.nominal)}</span>
@@ -741,7 +1285,8 @@ Penerima: ' + penerima;
               </div>
             </div>
           </div>
-        `).join('');
+        `;
+        }).join('');
       }
 
       function loadItem(id) {
@@ -750,7 +1295,9 @@ Penerima: ' + penerima;
         document.getElementById('noKwitansi').value = item.no;
         document.getElementById('tanggal').value = item.tanggal;
         document.getElementById('nama').value = item.nama;
-        document.getElementById('nominal').value = item.nominal;
+        document.getElementById('noHp').value = item.noHp || '';
+        document.getElementById('statusBayar').value = (item.status || 'LUNAS').toUpperCase();
+        document.getElementById('nominal').value = formatRibuan(item.nominal);
         document.getElementById('keterangan').value = item.keterangan;
         document.getElementById('usaha').value = item.usaha || 'JSN';
         document.getElementById('penerima').value = item.penerima || '';
@@ -769,10 +1316,12 @@ Penerima: ' + penerima;
       document.getElementById('btnSimpan').addEventListener('click', simpanKwitansi);
       document.getElementById('btnBaru').addEventListener('click', resetForm);
       document.getElementById('btnPDF').addEventListener('click', simpanPDF);
-      document.getElementById('btnWA').addEventListener('click', shareWA);
       document.getElementById('searchInput').addEventListener('input', renderHistory);
 
-      ['noKwitansi', 'tanggal', 'nama', 'nominal', 'keterangan'].forEach(id => {
+      document.getElementById('nominal').addEventListener('input', onNominalInput);
+      document.getElementById('nominal').addEventListener('keyup', onNominalInput);
+
+      ['noKwitansi', 'tanggal', 'nama', 'noHp', 'statusBayar', 'keterangan'].forEach(id => {
         const el = document.getElementById(id);
         el.addEventListener('input', updatePreview);
         el.addEventListener('change', updatePreview);
@@ -790,6 +1339,37 @@ Penerima: ' + penerima;
         const id = btn.getAttribute('data-id');
         if (btn.getAttribute('data-action') === 'load') loadItem(id);
         if (btn.getAttribute('data-action') === 'delete') deleteItem(id);
+      });
+
+      // Event tema & stempel & total tagihan
+      document.getElementById('themePills').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-theme]');
+        if (!btn) return;
+        const theme = btn.getAttribute('data-theme');
+        document.body.setAttribute('data-theme', theme);
+        document.querySelectorAll('#themePills .theme-pill').forEach(p => p.classList.toggle('active', p === btn));
+        try { localStorage.setItem('kwitansi_jsn_theme', theme); } catch (err) {}
+      });
+      try {
+        const savedTheme = localStorage.getItem('kwitansi_jsn_theme');
+        if (savedTheme) {
+          document.body.setAttribute('data-theme', savedTheme);
+          document.querySelectorAll('#themePills .theme-pill').forEach(p => p.classList.toggle('active', p.getAttribute('data-theme') === savedTheme));
+        }
+      } catch (err) {}
+
+      document.getElementById('toggleStamp').addEventListener('change', updatePreview);
+      const totalEl = document.getElementById('totalTagihan');
+      totalEl.addEventListener('input', () => {
+        const d = totalEl.value.replace(/[^0-9]/g, '');
+        totalEl.value = d ? formatRibuan(d) : '';
+        updatePreview();
+      });
+      document.getElementById('paperSize').addEventListener('change', () => {
+        document.getElementById('paperSizeMain').value = document.getElementById('paperSize').value;
+      });
+      document.getElementById('paperSizeMain').addEventListener('change', () => {
+        document.getElementById('paperSize').value = document.getElementById('paperSizeMain').value;
       });
 
       loadPrefs();
