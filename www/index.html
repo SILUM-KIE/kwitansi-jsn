@@ -701,8 +701,12 @@
     }
 
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="html2canvas.min.js"></script>
+  <script>if (!window.html2canvas) { var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'; document.head.appendChild(s); }</script>
+  <script src="jspdf.umd.min.js"></script>
+  <script>if (!(window.jspdf && window.jspdf.jsPDF)) { var s2 = document.createElement('script'); s2.src = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'; document.head.appendChild(s2); }</script>
+  <script src="capacitor.js"></script>
+  <script src="native-save.js"></script>
   <link rel="icon" type="image/png" href="ico.png" />
   <link rel="apple-touch-icon" href="ico.png" />
 </head>
@@ -1176,63 +1180,18 @@
       }
 
       async function saveCapacitorFile(filename, mimeType, base64, blob) {
-        const cap = window.Capacitor;
-        const isNative = !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
-        const plugins = (cap && cap.Plugins) || {};
-        const fs = plugins.Filesystem;
-        const share = plugins.Share;
-
-        if (!isNative || !fs || !base64) {
-          return { saved: false, reason: 'not-native' };
+        const nativeSave = window.KwitansiNativeSave;
+        const isNative = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+        if (!isNative) return { saved: false, reason: 'not-native' };
+        if (!nativeSave || typeof nativeSave.save !== 'function') {
+          return { saved: false, reason: 'Modul penyimpanan Android belum termuat' };
         }
-
-        const errors = [];
-
-        // 1. Coba simpan ke CACHE/DATA lalu buka Share Sheet (paling stabil di Android modern)
-        for (const dir of ['CACHE', 'DATA']) {
-          try {
-            const res = await fs.writeFile({
-              path: filename,
-              data: base64,
-              directory: dir,
-              recursive: true
-            });
-            let savedUri = (res && res.uri) || '';
-            if (!savedUri && typeof fs.getUri === 'function') {
-              const u = await fs.getUri({ path: filename, directory: dir });
-              savedUri = (u && u.uri) || '';
-            }
-            if (share && savedUri) {
-              await share.share({
-                title: filename,
-                text: 'Kwitansi JSN ' + filename,
-                url: savedUri,
-                dialogTitle: 'Simpan / Bagikan ' + filename
-              });
-              return { saved: true, location: 'Share Sheet (' + dir + ')', uri: savedUri };
-            }
-            errors.push(dir + ': ok tapi Share/URI tidak tersedia');
-          } catch (e) {
-            const m = (e && (e.message || e.errorMessage)) ? (e.message || e.errorMessage) : String(e);
-            errors.push(dir + ': ' + m);
-          }
-        }
-
-        // 2. Coba tulis langsung ke Download (EXTERNAL_STORAGE)
         try {
-          const res = await fs.writeFile({
-            path: 'Download/' + filename,
-            data: base64,
-            directory: 'EXTERNAL_STORAGE',
-            recursive: true
-          });
-          return { saved: true, location: 'Download/' + filename, uri: (res && res.uri) || '' };
+          return await nativeSave.save(filename, mimeType, base64);
         } catch (e) {
-          const m = (e && (e.message || e.errorMessage)) ? (e.message || e.errorMessage) : String(e);
-          errors.push('EXTERNAL_STORAGE: ' + m);
+          const message = (e && (e.message || e.errorMessage)) ? (e.message || e.errorMessage) : String(e);
+          return { saved: false, reason: message };
         }
-
-        return { saved: false, reason: errors.join(' | ') || 'Filesystem gagal' };
       }
 
       async function simpanPDF() {
