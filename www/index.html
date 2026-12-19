@@ -390,7 +390,7 @@
         </div>
 
         <div class="btn-group" id="actionButtons">
-          <button class="btn btn-outline" onclick="window.print()">Cetak / PDF</button>
+          <button class="btn btn-outline" onclick="cetakAtauPDF()">Simpan PDF</button>
           <button class="btn btn-wa" onclick="shareWA()">Kirim WA</button>
         </div>
       </div>
@@ -418,7 +418,7 @@
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2200);
+      setTimeout(() => t.classList.remove('show'), 2600);
     }
 
     function getData() {
@@ -512,6 +512,143 @@
       document.getElementById('pvNominal').textContent = formatRupiah(nom);
       document.getElementById('pvTanggal').textContent = formatTanggalID(tgl);
       document.getElementById('pvPenerima').textContent = penerima ? penerima : '( ........................ )';
+    }
+
+    function escapePdfText(s) {
+      return String(s || '')
+        .replace(/[^ -~]/g, ' ')
+        .replace(/\/g, '\\')
+        .replace(/\(/g, '\(')
+        .replace(/\)/g, '\)');
+    }
+
+    function wrapLines(text, maxChars) {
+      const words = String(text || '-').split(/\s+/);
+      const lines = [];
+      let cur = '';
+      for (const w of words) {
+        if ((cur + ' ' + w).trim().length <= maxChars) {
+          cur = (cur + ' ' + w).trim();
+        } else {
+          if (cur) lines.push(cur);
+          cur = w;
+        }
+      }
+      if (cur) lines.push(cur);
+      return lines.length ? lines : ['-'];
+    }
+
+    function buildReceiptPdfBlob() {
+      const no = document.getElementById('noKwitansi').value.trim() || '-';
+      const tgl = formatTanggalID(document.getElementById('tanggal').value);
+      const nama = document.getElementById('nama').value.trim() || '-';
+      const nom = document.getElementById('nominal').value;
+      const terb = terbilang(nom);
+      const ket = document.getElementById('keterangan').value.trim() || '-';
+      const usaha = document.getElementById('usaha').value.trim() || 'JSN';
+      const penerima = document.getElementById('penerima').value.trim() || '( ........................ )';
+      const rupiah = formatRupiah(nom);
+
+      const ops = [];
+      ops.push('0.06 0.46 0.43 RG');
+      ops.push('2 0 0 2 36 470 re S');
+      ops.push('0.94 0.99 0.98 rg');
+      ops.push('36 742 523 64 re f');
+      ops.push('0.06 0.46 0.43 rg');
+      ops.push('BT /F2 20 Tf 54 772 Td (' + escapePdfText('KWITANSI') + ') Tj ET');
+      ops.push('BT /F1 11 Tf 54 753 Td (' + escapePdfText(usaha) + ') Tj ET');
+      ops.push('BT /F2 11 Tf 420 770 Td (' + escapePdfText('No: ' + no) + ') Tj ET');
+
+      ops.push('0.15 0.15 0.15 rg');
+      let y = 708;
+      function addField(label, val) {
+        const lines = wrapLines(val, 52);
+        ops.push('BT /F2 11 Tf 54 ' + y + ' Td (' + escapePdfText(label) + ') Tj ET');
+        ops.push('BT /F1 11 Tf 185 ' + y + ' Td (: ' + escapePdfText(lines[0]) + ') Tj ET');
+        for (let i = 1; i < lines.length; i++) {
+          y -= 16;
+          ops.push('BT /F1 11 Tf 194 ' + y + ' Td (' + escapePdfText(lines[i]) + ') Tj ET');
+        }
+        y -= 26;
+      }
+
+      addField('Sudah terima dari', nama);
+      addField('Uang sejumlah', terb);
+      addField('Untuk pembayaran', ket);
+
+      ops.push('0.94 0.99 0.98 rg');
+      ops.push('54 ' + (y - 8) + ' 220 34 re f');
+      ops.push('0.06 0.46 0.43 RG 1.5 w');
+      ops.push('54 ' + (y - 8) + ' 220 34 re S');
+      ops.push('0.06 0.46 0.43 rg');
+      ops.push('BT /F2 14 Tf 66 ' + (y + 3) + ' Td (' + escapePdfText(rupiah) + ') Tj ET');
+
+      ops.push('0.15 0.15 0.15 rg');
+      ops.push('BT /F1 11 Tf 395 585 Td (' + escapePdfText(tgl) + ') Tj ET');
+      ops.push('BT /F2 11 Tf 395 510 Td (' + escapePdfText(penerima) + ') Tj ET');
+
+      const stream = ops.join('
+');
+      const objects = [];
+      objects.push('1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj');
+      objects.push('2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj');
+      objects.push('3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >> endobj');
+      objects.push('4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj');
+      objects.push('5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj');
+      objects.push('6 0 obj << /Length ' + stream.length + ' >>
+stream
+' + stream + '
+endstream
+endobj');
+
+      let pdf = '%PDF-1.4
+';
+      const offsets = [0];
+      for (const obj of objects) {
+        offsets.push(pdf.length);
+        pdf += obj + '
+';
+      }
+      const xrefPos = pdf.length;
+      pdf += 'xref
+0 ' + (objects.length + 1) + '
+';
+      pdf += '0000000000 65535 f 
+';
+      for (let i = 1; i < offsets.length; i++) {
+        pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n 
+';
+      }
+      pdf += 'trailer << /Size ' + (objects.length + 1) + ' /Root 1 0 R >>
+startxref
+' + xrefPos + '
+%%EOF';
+
+      return new Blob([pdf], { type: 'application/pdf' });
+    }
+
+    function cetakAtauPDF() {
+      const no = (document.getElementById('noKwitansi').value.trim() || 'KW-JSN').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const filename = `Kwitansi_JSN_${no}.pdf`;
+      const blob = buildReceiptPdfBlob();
+      const url = URL.createObjectURL(blob);
+
+      const isCapacitor = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+      if (!isCapacitor) {
+        try {
+          window.print();
+        } catch {}
+      }
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast('PDF ' + filename + ' diunduh/disiapkan!');
     }
 
     function simpanKwitansi() {
