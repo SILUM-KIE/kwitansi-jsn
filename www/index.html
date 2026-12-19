@@ -178,6 +178,8 @@
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-outline { background: #fff; color: var(--text); border: 1px solid #cbd5e1; }
     .btn-danger { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; padding: 6px 10px; font-size: 12px; width: auto; }
+    .btn-pdf-sm { background: var(--primary); color: #fff; padding: 6px 10px; font-size: 12px; width: auto; }
+
 
     /* Status Badges */
     .status-badge {
@@ -850,8 +852,9 @@
           </div>
         </div>
 
-        <div class="btn-single" id="actionButtons">
+        <div class="btn-group" id="actionButtons">
           <button class="btn btn-primary" type="button" id="btnPDF">Simpan PDF</button>
+          <button class="btn btn-outline" type="button" id="btnJPG">Simpan JPG</button>
         </div>
       </div>
     </section>
@@ -1174,18 +1177,23 @@
           const base64 = dataUri.split(',')[1] || '';
 
           // Simpan langsung ke Download di Android Capacitor jika tersedia
+          let capErr = null;
           try {
             const cap = window.Capacitor;
-            if (cap && cap.Plugins && cap.Plugins.Filesystem && base64) {
-              await cap.Plugins.Filesystem.writeFile({
+            const fs = cap && cap.Plugins && cap.Plugins.Filesystem;
+            if (cap && cap.isNativePlatform && cap.isNativePlatform() && fs && base64) {
+              const extDir = (window.CapacitorFilesystemDirectory && window.CapacitorFilesystemDirectory.ExternalStorage) || 'EXTERNAL_STORAGE';
+              await fs.writeFile({
                 path: 'Download/' + filename,
                 data: base64,
-                directory: 'EXTERNAL_STORAGE'
+                directory: extDir
               });
               showToast('File PDF tersimpan di Download/' + filename);
               return;
             }
-          } catch (e) {}
+          } catch (e) {
+            capErr = e;
+          }
 
           // Unduh langsung file .pdf di browser / WebView
           const blob = pdf.output('blob');
@@ -1199,8 +1207,73 @@
           setTimeout(() => URL.revokeObjectURL(url), 4000);
           showToast('File ' + filename + ' terunduh');
         } catch (e) {
-          showToast('Gagal membuat file PDF');
+          const msg = (e && (e.message || e.errorMessage)) ? (e.message || e.errorMessage) : String(e || 'error');
+          showToast('Gagal membuat PDF: ' + msg);
         }
+      }
+
+      async function simpanJPG() {
+        const no = ((document.getElementById('noKwitansi').value || '').trim() || 'KW-JSN').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const filename = 'Kwitansi_JSN_' + no + '.jpg';
+        const el = document.getElementById('receiptPrint');
+        if (!el) {
+          showToast('Preview kwitansi tidak ditemukan');
+          return;
+        }
+        const html2canvasFn = window.html2canvas;
+        if (typeof html2canvasFn !== 'function') {
+          showToast('Library gambar belum termuat (cek koneksi internet)');
+          return;
+        }
+        try {
+          showToast('Membuat file JPG...');
+          const canvas = await html2canvasFn(el, {
+            scale: 1.75,
+            useCORS: true,
+            backgroundColor: '#ffffff'
+          });
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+          const base64 = dataUrl.split(',')[1] || '';
+
+          try {
+            const cap = window.Capacitor;
+            const fs = cap && cap.Plugins && cap.Plugins.Filesystem;
+            if (cap && cap.isNativePlatform && cap.isNativePlatform() && fs && base64) {
+              const extDir = (window.CapacitorFilesystemDirectory && window.CapacitorFilesystemDirectory.ExternalStorage) || 'EXTERNAL_STORAGE';
+              await fs.writeFile({
+                path: 'Download/' + filename,
+                data: base64,
+                directory: extDir
+              });
+              showToast('File JPG tersimpan di Download/' + filename);
+              return;
+            }
+          } catch (e) {}
+
+          const res = await fetch(dataUrl);
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          showToast('File ' + filename + ' terunduh');
+        } catch (e) {
+          const msg = (e && (e.message || e.errorMessage)) ? (e.message || e.errorMessage) : String(e || 'error');
+          showToast('Gagal membuat JPG: ' + msg);
+        }
+      }
+
+      async function jpgFromHistory(id) {
+        const item = getData().find(x => String(x.id) === String(id));
+        if (!item) return;
+        applyItemToForm(item, { bump: false, shiftMonth: false, switchToForm: true, notify: false });
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        await new Promise(r => setTimeout(r, 180));
+        await simpanJPG();
       }
 
       function simpanKwitansi() {
@@ -1280,7 +1353,10 @@
             <div class="history-bottom">
               <span class="history-nom">${formatRupiah(item.nominal)}</span>
               <div style="display:flex;gap:6px;">
-                <button class="btn btn-outline" type="button" data-action="load" data-id="${item.id}" style="padding:6px 10px;font-size:12px;width:auto;">Buka</button>
+                <button class="btn btn-pdf-sm" type="button" data-action="pdf" data-id="${item.id}">PDF</button>
+                <button class="btn btn-outline" type="button" data-action="jpg" data-id="${item.id}" style="padding:6px 10px;font-size:12px;width:auto;">JPG</button>
+                <button class="btn btn-outline" type="button" data-action="edit" data-id="${item.id}" style="padding:6px 10px;font-size:12px;width:auto;">Edit</button>
+                <button class="btn btn-outline" type="button" data-action="load" data-id="${item.id}" style="padding:6px 10px;font-size:12px;width:auto;">Bln+1</button>
                 <button class="btn btn-danger" type="button" data-action="delete" data-id="${item.id}">Hapus</button>
               </div>
             </div>
@@ -1289,20 +1365,82 @@
         }).join('');
       }
 
-      function loadItem(id) {
+      function shiftMonthISO(dateStr, deltaMonths) {
+        const m = String(dateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!m) return new Date().toISOString().split('T')[0];
+        let y = parseInt(m[1], 10);
+        let mo = parseInt(m[2], 10) - 1 + deltaMonths;
+        const d = parseInt(m[3], 10);
+        const dt = new Date(y, mo, 1);
+        const lastDay = new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate();
+        dt.setDate(Math.min(d, lastDay));
+        const yy = dt.getFullYear();
+        const mm = String(dt.getMonth() + 1).padStart(2, '0');
+        const dd = String(dt.getDate()).padStart(2, '0');
+        return yy + '-' + mm + '-' + dd;
+      }
+
+      function bumpNoKwitansi(no) {
+        const raw = String(no || '').trim();
+        if (!raw) return nextNoKwitansi();
+        const match = raw.match(/^(.*?)(\d+)$/);
+        if (!match) return raw + '-2';
+        const prefix = match[1];
+        const numStr = match[2];
+        const nextNum = String(parseInt(numStr, 10) + 1).padStart(numStr.length, '0');
+        return prefix + nextNum;
+      }
+
+      async function pdfFromHistory(id) {
         const item = getData().find(x => String(x.id) === String(id));
         if (!item) return;
-        document.getElementById('noKwitansi').value = item.no;
-        document.getElementById('tanggal').value = item.tanggal;
-        document.getElementById('nama').value = item.nama;
+        applyItemToForm(item, { bump: false, shiftMonth: false, switchToForm: true, notify: false });
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        await new Promise(r => setTimeout(r, 180));
+        await simpanPDF();
+      }
+
+      function applyItemToForm(item, opts) {
+        const o = opts || {};
+        document.getElementById('noKwitansi').value = o.bump ? bumpNoKwitansi(item.no) : (item.no || '');
+        document.getElementById('tanggal').value = o.shiftMonth ? shiftMonthISO(item.tanggal, 1) : (item.tanggal || '');
+        document.getElementById('nama').value = item.nama || '';
         document.getElementById('noHp').value = item.noHp || '';
         document.getElementById('statusBayar').value = (item.status || 'LUNAS').toUpperCase();
         document.getElementById('nominal').value = formatRibuan(item.nominal);
-        document.getElementById('keterangan').value = item.keterangan;
+        document.getElementById('keterangan').value = item.keterangan || '';
         document.getElementById('usaha').value = item.usaha || 'JSN';
         document.getElementById('penerima').value = item.penerima || '';
         updatePreview();
-        switchTab('form');
+        if (o.switchToForm) {
+          switchTab('form');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        if (o.notify) {
+          showToast(o.notify);
+        }
+      }
+
+      function loadItem(id) {
+        const item = getData().find(x => String(x.id) === String(id));
+        if (!item) return;
+        applyItemToForm(item, {
+          bump: true,
+          shiftMonth: true,
+          switchToForm: true,
+          notify: 'Dimuat untuk bulan berikutnya (cek no & tanggal)'
+        });
+      }
+
+      function editItem(id) {
+        const item = getData().find(x => String(x.id) === String(id));
+        if (!item) return;
+        applyItemToForm(item, {
+          bump: false,
+          shiftMonth: false,
+          switchToForm: true,
+          notify: 'Data dimuat ke form untuk diedit'
+        });
       }
 
       function deleteItem(id) {
@@ -1316,6 +1454,7 @@
       document.getElementById('btnSimpan').addEventListener('click', simpanKwitansi);
       document.getElementById('btnBaru').addEventListener('click', resetForm);
       document.getElementById('btnPDF').addEventListener('click', simpanPDF);
+      document.getElementById('btnJPG').addEventListener('click', simpanJPG);
       document.getElementById('searchInput').addEventListener('input', renderHistory);
 
       document.getElementById('nominal').addEventListener('input', onNominalInput);
@@ -1337,8 +1476,12 @@
         const btn = e.target.closest('button[data-action]');
         if (!btn) return;
         const id = btn.getAttribute('data-id');
-        if (btn.getAttribute('data-action') === 'load') loadItem(id);
-        if (btn.getAttribute('data-action') === 'delete') deleteItem(id);
+        const act = btn.getAttribute('data-action');
+        if (act === 'pdf') pdfFromHistory(id);
+        if (act === 'jpg') jpgFromHistory(id);
+        if (act === 'edit') editItem(id);
+        if (act === 'load') loadItem(id);
+        if (act === 'delete') deleteItem(id);
       });
 
       // Event tema & stempel & total tagihan
