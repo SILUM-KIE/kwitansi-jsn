@@ -1122,6 +1122,59 @@
         return btoa(bin);
       }
 
+      async function saveCapacitorFile(filename, mimeType, base64, blob) {
+        const cap = window.Capacitor;
+        const isNative = !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
+        const plugins = (cap && cap.Plugins) || {};
+        const fs = plugins.Filesystem;
+        const share = plugins.Share;
+
+        if (!isNative || !fs || !base64) {
+          return { saved: false, reason: 'not-native' };
+        }
+
+        const dirCandidates = ['EXTERNAL_STORAGE', 'DOCUMENTS', 'DATA', 'CACHE'];
+        let lastErr = null;
+        let savedUri = '';
+
+        for (const dir of dirCandidates) {
+          const targetPath = dir === 'EXTERNAL_STORAGE' ? ('Download/' + filename) : filename;
+          try {
+            const res = await fs.writeFile({
+              path: targetPath,
+              data: base64,
+              directory: dir,
+              recursive: true
+            });
+            savedUri = (res && res.uri) || '';
+            if (!savedUri && typeof fs.getUri === 'function') {
+              const u = await fs.getUri({ path: targetPath, directory: dir });
+              savedUri = (u && u.uri) || '';
+            }
+            if (dir === 'EXTERNAL_STORAGE') {
+              return { saved: true, location: 'Download/' + filename, uri: savedUri };
+            }
+            if (share && savedUri) {
+              await share.share({
+                title: filename,
+                text: 'Kwitansi JSN ' + filename,
+                url: savedUri,
+                dialogTitle: 'Simpan / Bagikan ' + filename
+              });
+              return { saved: true, location: 'Share Sheet (' + dir + ')', uri: savedUri };
+            }
+            return { saved: true, location: dir + '/' + filename, uri: savedUri };
+          } catch (e) {
+            lastErr = e;
+          }
+        }
+
+        const errMsg = (lastErr && (lastErr.message || lastErr.errorMessage))
+          ? (lastErr.message || lastErr.errorMessage)
+          : String(lastErr || 'Filesystem gagal');
+        return { saved: false, reason: errMsg };
+      }
+
       async function simpanPDF() {
         const no = ((document.getElementById('noKwitansi').value || '').trim() || 'KW-JSN').replace(/[^a-zA-Z0-9_-]/g, '_');
         const filename = 'Kwitansi_JSN_' + no + '.pdf';
@@ -1176,27 +1229,13 @@
           const dataUri = pdf.output('datauristring');
           const base64 = dataUri.split(',')[1] || '';
 
-          // Simpan langsung ke Download di Android Capacitor jika tersedia
-          let capErr = null;
-          try {
-            const cap = window.Capacitor;
-            const fs = cap && cap.Plugins && cap.Plugins.Filesystem;
-            if (cap && cap.isNativePlatform && cap.isNativePlatform() && fs && base64) {
-              const extDir = (window.CapacitorFilesystemDirectory && window.CapacitorFilesystemDirectory.ExternalStorage) || 'EXTERNAL_STORAGE';
-              await fs.writeFile({
-                path: 'Download/' + filename,
-                data: base64,
-                directory: extDir
-              });
-              showToast('File PDF tersimpan di Download/' + filename);
-              return;
-            }
-          } catch (e) {
-            capErr = e;
+          const blob = pdf.output('blob');
+          const capRes = await saveCapacitorFile(filename, 'application/pdf', base64, blob);
+          if (capRes.saved) {
+            showToast('PDF tersimpan: ' + capRes.location);
+            return;
           }
 
-          // Unduh langsung file .pdf di browser / WebView
-          const blob = pdf.output('blob');
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
@@ -1205,7 +1244,11 @@
           a.click();
           a.remove();
           setTimeout(() => URL.revokeObjectURL(url), 4000);
-          showToast('File ' + filename + ' terunduh');
+          if (capRes.reason && capRes.reason !== 'not-native') {
+            showToast('FS gagal (' + capRes.reason + '), coba download WebView');
+          } else {
+            showToast('File ' + filename + ' terunduh');
+          }
         } catch (e) {
           const msg = (e && (e.message || e.errorMessage)) ? (e.message || e.errorMessage) : String(e || 'error');
           showToast('Gagal membuat PDF: ' + msg);
@@ -1235,23 +1278,14 @@
           const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
           const base64 = dataUrl.split(',')[1] || '';
 
-          try {
-            const cap = window.Capacitor;
-            const fs = cap && cap.Plugins && cap.Plugins.Filesystem;
-            if (cap && cap.isNativePlatform && cap.isNativePlatform() && fs && base64) {
-              const extDir = (window.CapacitorFilesystemDirectory && window.CapacitorFilesystemDirectory.ExternalStorage) || 'EXTERNAL_STORAGE';
-              await fs.writeFile({
-                path: 'Download/' + filename,
-                data: base64,
-                directory: extDir
-              });
-              showToast('File JPG tersimpan di Download/' + filename);
-              return;
-            }
-          } catch (e) {}
-
           const res = await fetch(dataUrl);
           const blob = await res.blob();
+          const capRes = await saveCapacitorFile(filename, 'image/jpeg', base64, blob);
+          if (capRes.saved) {
+            showToast('JPG tersimpan: ' + capRes.location);
+            return;
+          }
+
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
@@ -1260,7 +1294,11 @@
           a.click();
           a.remove();
           setTimeout(() => URL.revokeObjectURL(url), 4000);
-          showToast('File ' + filename + ' terunduh');
+          if (capRes.reason && capRes.reason !== 'not-native') {
+            showToast('FS gagal (' + capRes.reason + '), coba download WebView');
+          } else {
+            showToast('File ' + filename + ' terunduh');
+          }
         } catch (e) {
           const msg = (e && (e.message || e.errorMessage)) ? (e.message || e.errorMessage) : String(e || 'error');
           showToast('Gagal membuat JPG: ' + msg);
