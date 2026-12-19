@@ -615,6 +615,39 @@
       transition: opacity 0.2s;
     }
     .toast.show { opacity: 1; }
+    .debug-log {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      display: none;
+    }
+    .debug-log.show { display: block; }
+    .debug-log-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-family: inherit;
+      font-size: 11px;
+      color: #5eead4;
+      font-weight: 700;
+    }
+    .debug-copy-btn {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
 
     @media print {
       @page {
@@ -856,6 +889,13 @@
           <button class="btn btn-primary" type="button" id="btnPDF">Simpan PDF</button>
           <button class="btn btn-outline" type="button" id="btnJPG">Simpan JPG</button>
         </div>
+        <div class="debug-log" id="debugLog">
+          <div class="debug-log-bar">
+            <span>Log Simpan (tahan lama)</span>
+            <button type="button" class="debug-copy-btn" id="btnCopyLog">Salin Log</button>
+          </div>
+          <div id="debugLogText"></div>
+        </div>
       </div>
     </section>
 
@@ -879,12 +919,25 @@
       let memoryData = [];
       let memoryPref = { usaha: 'JSN', penerima: '' };
 
-      function showToast(msg) {
+      let toastTimer = null;
+      function appendDebugLog(msg) {
+        const box = document.getElementById('debugLog');
+        const txt = document.getElementById('debugLogText');
+        if (!box || !txt) return;
+        const ts = new Date().toTimeString().slice(0, 8);
+        txt.textContent = '[' + ts + '] ' + msg + '\n' + txt.textContent;
+        box.classList.add('show');
+      }
+      function showToast(msg, isError) {
         const t = document.getElementById('toast');
         if (!t) return;
-        t.textContent = msg;
+        const text = String(msg || '');
+        t.textContent = text;
         t.classList.add('show');
-        setTimeout(() => t.classList.remove('show'), 2600);
+        if (toastTimer) clearTimeout(toastTimer);
+        const err = Boolean(isError) || /gagal|error|fs\b/i.test(text);
+        if (err) appendDebugLog(text);
+        toastTimer = setTimeout(() => t.classList.remove('show'), err ? 10000 : 2600);
       }
 
       function getData() {
@@ -1133,26 +1186,21 @@
           return { saved: false, reason: 'not-native' };
         }
 
-        const dirCandidates = ['EXTERNAL_STORAGE', 'DOCUMENTS', 'DATA', 'CACHE'];
-        let lastErr = null;
-        let savedUri = '';
+        const errors = [];
 
-        for (const dir of dirCandidates) {
-          const targetPath = dir === 'EXTERNAL_STORAGE' ? ('Download/' + filename) : filename;
+        // 1. Coba simpan ke CACHE/DATA lalu buka Share Sheet (paling stabil di Android modern)
+        for (const dir of ['CACHE', 'DATA']) {
           try {
             const res = await fs.writeFile({
-              path: targetPath,
+              path: filename,
               data: base64,
               directory: dir,
               recursive: true
             });
-            savedUri = (res && res.uri) || '';
+            let savedUri = (res && res.uri) || '';
             if (!savedUri && typeof fs.getUri === 'function') {
-              const u = await fs.getUri({ path: targetPath, directory: dir });
+              const u = await fs.getUri({ path: filename, directory: dir });
               savedUri = (u && u.uri) || '';
-            }
-            if (dir === 'EXTERNAL_STORAGE') {
-              return { saved: true, location: 'Download/' + filename, uri: savedUri };
             }
             if (share && savedUri) {
               await share.share({
@@ -1163,16 +1211,28 @@
               });
               return { saved: true, location: 'Share Sheet (' + dir + ')', uri: savedUri };
             }
-            return { saved: true, location: dir + '/' + filename, uri: savedUri };
+            errors.push(dir + ': ok tapi Share/URI tidak tersedia');
           } catch (e) {
-            lastErr = e;
+            const m = (e && (e.message || e.errorMessage)) ? (e.message || e.errorMessage) : String(e);
+            errors.push(dir + ': ' + m);
           }
         }
 
-        const errMsg = (lastErr && (lastErr.message || lastErr.errorMessage))
-          ? (lastErr.message || lastErr.errorMessage)
-          : String(lastErr || 'Filesystem gagal');
-        return { saved: false, reason: errMsg };
+        // 2. Coba tulis langsung ke Download (EXTERNAL_STORAGE)
+        try {
+          const res = await fs.writeFile({
+            path: 'Download/' + filename,
+            data: base64,
+            directory: 'EXTERNAL_STORAGE',
+            recursive: true
+          });
+          return { saved: true, location: 'Download/' + filename, uri: (res && res.uri) || '' };
+        } catch (e) {
+          const m = (e && (e.message || e.errorMessage)) ? (e.message || e.errorMessage) : String(e);
+          errors.push('EXTERNAL_STORAGE: ' + m);
+        }
+
+        return { saved: false, reason: errors.join(' | ') || 'Filesystem gagal' };
       }
 
       async function simpanPDF() {
@@ -1493,6 +1553,21 @@
       document.getElementById('btnBaru').addEventListener('click', resetForm);
       document.getElementById('btnPDF').addEventListener('click', simpanPDF);
       document.getElementById('btnJPG').addEventListener('click', simpanJPG);
+      const copyBtn = document.getElementById('btnCopyLog');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', async () => {
+          const txt = (document.getElementById('debugLogText') && document.getElementById('debugLogText').textContent) || '';
+          if (!txt) return;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(txt);
+              showToast('Log disalin');
+              return;
+            }
+          } catch (e) {}
+          showToast('Tahan teks log untuk menyalin manual');
+        });
+      }
       document.getElementById('searchInput').addEventListener('input', renderHistory);
 
       document.getElementById('nominal').addEventListener('input', onNominalInput);
