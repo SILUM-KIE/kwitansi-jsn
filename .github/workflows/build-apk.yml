@@ -27,6 +27,12 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Bundle local libraries and Android save bridge
+        run: |
+          cp node_modules/html2canvas/dist/html2canvas.min.js www/html2canvas.min.js
+          cp node_modules/jspdf/dist/jspdf.umd.min.js www/jspdf.umd.min.js
+          npx esbuild scripts/native-save.js --bundle --format=iife --outfile=www/native-save.js
+
       - name: Add Android platform & sync
         run: |
           npx cap add android
